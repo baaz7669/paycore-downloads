@@ -121,9 +121,9 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
   <h2>Upload many leads</h2>
   <div class="card">
     <p class="small muted" style="margin-top:0">A CSV file from Excel or Google Sheets (File, Save as / Download, CSV). It needs a column for the <b>name</b> and one for the <b>phone or WhatsApp number</b>; country, city and type are read when present. Numbers already in your list are skipped.</p>
-    <label for="bf">CSV file</label><input id="bf" type="file" accept=".csv,text/csv,text/plain">
+    <label for="bf">1. Choose the CSV file (it is checked automatically)</label><input id="bf" type="file">
     <label for="bp">Or paste rows: name, phone, country, city, type</label><textarea id="bp" placeholder="Al Noor Cleaning, 96891234567, Oman, Sohar, cleaning company"></textarea>
-    <div class="row" style="margin-top:12px"><button class="btn" type="button" id="bprev" style="flex:1">Check</button><button class="btn" type="button" id="bgo" style="flex:1;background:var(--blue);color:#fff;border:0" disabled>Import</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn" type="button" id="bprev" style="flex:1">Check</button><button class="btn" type="button" id="bgo" style="flex:1;background:var(--blue);color:#fff;border:0" disabled>2. Import</button></div>
     <p id="bmsg" class="small" role="status"></p>
   </div>
 </section>
@@ -305,9 +305,12 @@ function toLeads(t){const rows=parseCSV(t.replace(/^﻿/,''));if(!rows.length)re
   return {ok,bad,dup}}
 let pending=[];
 async function readInput(){const f=$('#bf').files[0];return f?await f.text():$('#bp').value}
-$('#bprev').addEventListener('click',async()=>{const t=await readInput();if(!t.trim()){$('#bmsg').textContent='Choose a CSV file or paste some rows first.';return}
+async function check(){let t='';try{t=await readInput()}catch(e){$('#bmsg').textContent='Could not read that file. Save it as CSV and try again.';return}if(!t.trim()){$('#bmsg').textContent='Choose a CSV file or paste some rows first.';return}
+  if(/^PK\u0003\u0004/.test(t)){$('#bmsg').textContent='This is an Excel file (.xlsx). Open it in Excel or Google Sheets and save/download it as CSV first.';return}
   const r=toLeads(t);pending=r.ok;$('#bgo').disabled=!pending.length;
-  $('#bmsg').textContent=r.ok.length+' new leads ready'+(r.dup?', '+r.dup+' already in your list (skipped)':'')+(r.bad?', '+r.bad+' rows without a name or valid number (skipped)':'')+'.'+(r.ok[0]?' First: '+r.ok[0].n+', +'+r.ok[0].p:'')});
+  $('#bmsg').textContent=r.ok.length+' new leads ready'+(r.dup?', '+r.dup+' already in your list (skipped)':'')+(r.bad?', '+r.bad+' rows without a name or valid number (skipped)':'')+'.'+(r.ok[0]?' First: '+r.ok[0].n+', +'+r.ok[0].p+'. Now press Import.':'')}
+$('#bprev').addEventListener('click',check);
+$('#bf').addEventListener('change',()=>{$('#bmsg').textContent='Reading file…';check()});
 $('#bgo').addEventListener('click',async()=>{if(!pending.length)return;$('#bgo').disabled=true;const items=pending;pending=[];
   const os=all().map(L=>L.o??0),mx=os.length?Math.max(...os):0,mn=os.length?Math.min(...os):0;items.forEach((L,i)=>L.o=tpl.upl==='first'?mn-items.length+i:mx+1+i);
   if(local){custom.push(...items);try{localStorage.setItem('pc_custom',JSON.stringify(custom))}catch(e){$('#bmsg').textContent='This device ran out of space for leads.';return}note('')}

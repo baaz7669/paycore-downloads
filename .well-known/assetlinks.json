@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.paycoresalarysystem.leadsender",
+        "sha256_cert_fingerprints": ["F3:F6:30:33:9F:9E:86:56:52:46:E5:85:E9:CB:ED:6E:E4:28:BB:50:FE:79:92:C7:1F:84:35:83:AD:EA:90:4E"]
+      }
+    }]

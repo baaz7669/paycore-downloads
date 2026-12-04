@@ -1,3 +1,5 @@
 exclude:
   - CLAUDE.md
   - README.md
+include:
+  - .well-known
