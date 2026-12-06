@@ -149,6 +149,7 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
     <label for="t-fu">Follow-up after 5 days, no reply</label><textarea id="t-fu" dir="auto"></textarea>
   </div>
     <button class="btn" type="submit" style="width:100%;background:var(--blue);color:#fff;border:0">Save settings</button>
+    <button class="btn" type="button" id="tdef" style="width:100%;margin-top:8px">Use the latest recommended messages</button>
     <p id="tmsg" class="small" role="status"></p>
   </form>
   <h2>Backup</h2>
@@ -183,10 +184,10 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const daysSince=s=>{if(!s)return 0;const [y,m,d]=s.split('-').map(Number);return Math.floor((new Date().setHours(0,0,0,0)-new Date(y,m-1,d).getTime())/864e5)};
 const CC={OM:'Oman',AE:'UAE',SA:'Saudi',PK:'Pakistan',XX:'Other'},CODE={OM:'968',AE:'971',SA:'966',PK:'92'};
 const ST={sent:'Sent',int:'Interested',demo:'Demo booked',sold:'Sold',not:'Not interested',has:'Has software',skip:'Skipped'};
-const DEF={en:"Hello, is this {name}? Quick question: how do you calculate your workers' salaries each month, Excel or a program?",
-ar:"السلام عليكم، هل هذا {name}؟ سؤال سريع: كيف تحسبون رواتب العمال كل شهر، على الإكسل أو ببرنامج؟",
-pk:"Hello, is this {name}? Quick question: do you, or anyone you know, run a company in Oman, UAE or Saudi Arabia? I made a simple payroll program for Gulf companies (salaries, overtime, advances, gratuity). One payment of USD 50, no monthly fee. Happy to share details if useful.",
-ctry:['OM','AE','SA','PK','XX'],upl:'last',fu:"Hello again, just following up on my question about salaries. PayCore does payroll, overtime, advances and gratuity in minutes, USD 50 one-time. Would a 10-minute demo help? paycoresalarysystem.com",lim:10};
+const DEF={en:"Hello {name} team, I'm Shahbaz from PayCore, a payroll program made in Oman for small and medium companies. It calculates salaries, overtime, advances and end-of-service gratuity in a few minutes. One-time USD 50, unlimited employees, no monthly fee.\n\nWould it be useful if I send you a few screenshots? If not, no problem, I won't message again.",
+ar:"",
+pk:"Hello {name} team, I'm Shahbaz from PayCore, a payroll program for companies in Oman, UAE and Saudi Arabia. It calculates salaries, overtime, advances and gratuity in a few minutes, one-time USD 50, no monthly fee.\n\nIf you or someone you know runs a company in the Gulf, may I send a few screenshots? If not, no problem, I won't message again.",
+ctry:['OM','AE','SA','PK','XX'],upl:'last',fu:"Hello again, Shahbaz from PayCore. Just checking if you saw my message about our payroll program. Happy to send screenshots or show a 10-minute demo whenever it suits you. paycoresalarysystem.com",lim:10};
 let base=[],custom=[],status={},tpl={...DEF},db=null,local=false,page=50;
 const WA='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2s-1 .2-3.3-.7a11.6 11.6 0 0 1-4.4-4c-.6-.8-1-1.8-1-2.8s.5-1.6.8-1.9.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6-.4.4c-.1.2-.3.3-.1.6a8.7 8.7 0 0 0 4.3 3.7c.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3s0 .7-.1 1.1z"/></svg>';
 const all=()=>base.concat(custom);
@@ -276,6 +277,7 @@ $('#rs').addEventListener('change',async()=>{const f=$('#rs').files[0];if(!f)ret
   custom=d.custom;status=d.status||{};tpl={...DEF,...(d.tpl||{})};localStorage.setItem('pc_custom',JSON.stringify(custom));localStorage.setItem('pc_status',JSON.stringify(status));localStorage.setItem('pc_tpl',JSON.stringify(tpl));
   fillTpl();render();note('');$('#bkmsg').textContent='Restored '+custom.length+' leads.'}catch(e){$('#bkmsg').textContent='That file is not a Lead Sender backup.'}$('#rs').value=''});
 function fillTpl(){for(const k of ['en','pk','fu'])$('#t-'+k).value=tpl[k];$('#t-lim').value=tpl.lim;$('#t-upl').value=tpl.upl||'last';const cs=new Set(tpl.ctry||DEF.ctry);for(const c of document.querySelectorAll('#ctry input'))c.checked=cs.has(c.value)}
+$('#tdef').addEventListener('click',()=>{for(const k of ['en','pk','fu'])$('#t-'+k).value=DEF[k];$('#tmsg').textContent='Recommended messages filled in. Press Save settings to keep them.'});
 const limStep=d=>{const i=$('#t-lim');i.value=Math.min(Math.max((Number(i.value)||10)+d,1),30)};
 $('#lm').addEventListener('click',()=>limStep(-1));$('#lp').addEventListener('click',()=>limStep(1));
 $('#tf').addEventListener('submit',async e=>{e.preventDefault();
