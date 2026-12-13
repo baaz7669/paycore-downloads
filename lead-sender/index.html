@@ -65,7 +65,6 @@ header p{margin:4px 0 0;opacity:.8;font-size:14px}
 </style>
 <main class="wrap">
 <section id="v-today">
-  <div id="follow"></div>
   <h2>Send next</h2>
   <p class="small muted" id="autonote" style="margin:-4px 0 6px"></p>
   <div id="next"></div>
@@ -98,6 +97,11 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
   <button class="btn" id="more" hidden style="width:100%">Show more</button>
 </section>
 
+<section id="v-fu" hidden>
+  <h2>Follow up</h2>
+  <p class="small muted" style="margin:-4px 0 6px">Leads you messaged 5 or more days ago with no reply. Each follow-up counts toward today's limit.</p>
+  <div id="follow"></div>
+</section>
 <section id="v-sent" hidden>
   <h2>Sent</h2>
   <select id="ss" aria-label="Reply"><option value="">All sent</option><option value="sent">No reply yet</option><option value="int">Interested</option><option value="demo">Demo booked</option><option value="sold">Sold</option><option value="not">Not interested</option><option value="has">Has software</option></select>
@@ -163,7 +167,7 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 </main>
 
 <style>
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom)}
 nav button{min-height:64px;border:0;background:none;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 nav button svg{width:22px;height:22px}
 nav button[aria-current=page]{color:var(--blue)}
@@ -171,6 +175,7 @@ nav button[aria-current=page]{color:var(--blue)}
 <nav aria-label="Sections">
   <button data-v="today" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>Today</button>
   <button data-v="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>All leads</button>
+  <button data-v="fu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg><span id="fubtn">Follow-up</span></button>
   <button data-v="sent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l5 5 9-11"/></svg>Sent</button>
   <button data-v="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Add</button>
   <button data-v="msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
@@ -219,7 +224,8 @@ function render(){
   const left=A.filter(L=>!st(L.id).s).length;
   $('#sub').textContent=(n>=lim?'Daily limit reached. Stop for today to keep your number safe. ':n+' of '+lim+' sent. ')+left+' leads not contacted yet.';
   const fus=A.filter(L=>{const s=st(L.id);return s.s==='sent'&&!s.fu&&daysSince(s.at)>=5});
-  $('#follow').innerHTML=fus.length?'<h2>Follow up ('+fus.length+')</h2>'+fus.slice(0,5).map(L=>card(L,'fu')).join(''):'';
+  $('#follow').innerHTML=fus.length?fus.slice(0,50).map(L=>card(L,'fu')).join(''):'<div class="empty">No follow-ups due. Leads appear here 5 days after you message them.</div>';
+  $('#fubtn').textContent='Follow-up'+(fus.length?' ('+fus.length+')':'');
   const cs=new Set(tpl.ctry||DEF.ctry),key=L=>L.o??1e9;
   const pool=A.filter(L=>!st(L.id).s&&cs.has(L.k||'XX'));
   const next=pool.sort((a,b)=>key(a)-key(b)).slice(0,Math.max(lim-n,0));
@@ -249,7 +255,7 @@ document.addEventListener('click',e=>{
   const c=e.target.closest('.chip');if(c){const cur=st(c.dataset.id).s;save(c.dataset.id,{s:cur===c.dataset.s?'sent':c.dataset.s});return}
   const nb=e.target.closest('nav button');
   if(nb){for(const b of document.querySelectorAll('nav button'))b.removeAttribute('aria-current');nb.setAttribute('aria-current','page');
-    for(const v of ['today','all','sent','add','msg'])$('#v-'+v).hidden=v!==nb.dataset.v;window.scrollTo(0,0)}
+    for(const v of ['today','all','fu','sent','add','msg'])$('#v-'+v).hidden=v!==nb.dataset.v;window.scrollTo(0,0)}
 });
 $('#ss').addEventListener('input',renderSent);
 for(const id of ['#q','#fc','#fs'])$(id).addEventListener('input',()=>{page=50;renderList()});
